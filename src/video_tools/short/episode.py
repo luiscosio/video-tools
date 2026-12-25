@@ -23,19 +23,10 @@ from pathlib import Path
 from ..files import ignore_in_dropbox
 from ..tenants import Tenant
 
-LOOKS = {
-    # look: (frame size, extra Remotion flags)
-    "directed": ((1080, 1920), []),
-    "paper": ((1080, 1920), []),
-    "desk": ((1080, 1920), []),
-    "desk-3d": ((1080, 1920), ["--gl=angle"]),
-    "cinema": ((1080, 1920), ["--gl=angle"]),
-    "cardboard": ((1080, 1920), []),
-    "presenter": ((1080, 1920), []),
-    "blueprint": ((1080, 1080), []),
-    "doodle": ((1080, 1080), []),
-}
-SQUARE = {"blueprint", "doodle"}
+VERTICAL = ("directed", "paper", "desk", "desk-3d", "cinema", "cardboard", "presenter")
+SQUARE = ("blueprint", "doodle")
+# Frame size of each look.
+LOOKS = dict.fromkeys(VERTICAL, (1080, 1920)) | dict.fromkeys(SQUARE, (1080, 1080))
 
 
 def read(path: Path) -> dict:

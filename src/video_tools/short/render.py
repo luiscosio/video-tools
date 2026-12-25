@@ -19,6 +19,8 @@ from .episode import LOOKS, SQUARE, Episode, read, write
 
 PROJECT = Path(__file__).resolve().parents[3] / "remotion"
 FPS = 30
+# Draw on the graphics card, through ANGLE. Three times faster than the CPU.
+GPU = "--gl=angle"
 # The picture is drawn at 1440 wide. YouTube gets it as is and the 1080 master
 # is scaled down from it.
 SCALE = 4 / 3
@@ -234,7 +236,7 @@ def _setup(ep: Episode, look: str | None, label: str | None):
 
 def stills(ep: Episode, look: str | None = None) -> Path:
     """One small picture per scene, to review the art in seconds."""
-    art, base, out, found = _setup(ep, look, None)
+    art, _, out, found = _setup(ep, look, None)
     folder = out / "stills"
     folder.mkdir(exist_ok=True)
     shared = ["Episode", f"--props={out / 'props.json'}", "--log=error"]
@@ -259,7 +261,7 @@ def stills(ep: Episode, look: str | None = None) -> Path:
             target,
             *shared[1:],
             *flags,
-            *LOOKS[base][1],
+            GPU,
         )
 
     with ThreadPoolExecutor(4) as pool:
@@ -277,9 +279,9 @@ def render(
             raise ValueError("The script isn't ready:\n- " + "\n- ".join(errors))
         voice.approved(ep)
     art, base, out, found = _setup(ep, look, label)
-    size, flags = LOOKS[base]
+    size = LOOKS[base]
     picture = out / ("draft-picture.mp4" if draft else "picture.mp4")
-    shared = [f"--public-dir={ep.public()}", "--log=error", *flags]
+    shared = [f"--public-dir={ep.public()}", "--log=error", GPU]
     quality = [f"--scale={SCALE}", "--video-bitrate=20M"]
     if draft:
         quality = ["--scale=0.5", "--crf=18"]
