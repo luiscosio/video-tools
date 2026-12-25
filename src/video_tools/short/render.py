@@ -39,8 +39,10 @@ def install() -> None:
     pnpm = shutil.which("pnpm")
     if not pnpm or not shutil.which("node"):
         raise ValueError("Shorts need Node and pnpm (https://pnpm.io/installation)")
-    modules.mkdir(exist_ok=True)
-    ignore_in_dropbox(modules)
+    # Remotion downloads its browser to .remotion.
+    for folder in (modules, PROJECT.parent / ".remotion"):
+        folder.mkdir(exist_ok=True)
+        ignore_in_dropbox(folder)
     subprocess.run([pnpm, "install", "--frozen-lockfile"], cwd=PROJECT, check=True)
 
 

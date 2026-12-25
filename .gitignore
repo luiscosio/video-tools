@@ -3,6 +3,7 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 node_modules/
+.remotion/
 .env
 output/
 tenants/
