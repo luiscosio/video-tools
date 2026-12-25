@@ -23,7 +23,10 @@ jobs:
       - if: runner.os == 'Windows'
         run: choco install ffmpeg -y --no-progress
       - run: uv sync --locked
-      - run: uv run ruff check src tests
-      - run: uv run ruff format --check src tests
+      - run: uv run ruff check src tests blender
+      - run: uv run ruff format --check src tests blender
       - run: uv run pytest
       - run: cd example && uv run --project .. video-tools check demo
+      - if: matrix.python == '3.11'
+        working-directory: remotion
+        run: npx --yes pnpm@12 install --frozen-lockfile && npx tsc --noEmit
