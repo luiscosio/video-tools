@@ -1,12 +1,20 @@
 [project]
 name = "narrated-video-tools"
-version = "0.1.0"
+version = "0.2.0"
 description = "Build narrated demos from episode YAML, screen recordings and slides"
 requires-python = ">=3.11"
 dependencies = ["jinja2>=3.1", "playwright>=1.50", "pyyaml>=6"]
 
+[project.optional-dependencies]
+# GPU transcription. Projects that only build walkthroughs don't need it.
+clips = [
+  "faster-whisper>=1.2",
+  "nvidia-cublas-cu12>=12.4; sys_platform != 'darwin'",
+  "nvidia-cudnn-cu12>=9,<10; sys_platform != 'darwin'",
+]
+
 [project.scripts]
-video-tools = "video_tools.cli:main"
+video-tools = "video_tools.main:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -17,3 +25,15 @@ packages = ["src/video_tools"]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.9"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+extend-exclude = ["tenants"]
+
+[tool.uv]
+# Make the resolver pick CUDA wheels that exist for Windows too.
+required-environments = [
+  "sys_platform == 'win32' and platform_machine == 'AMD64'",
+]
