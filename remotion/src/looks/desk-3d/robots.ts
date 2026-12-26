@@ -23,18 +23,20 @@ export class Crowd {
   private m = new THREE.Matrix4(); private e = new THREE.Matrix4(); private q = new THREE.Quaternion(); private eu = new THREE.Euler();
   private p = new THREE.Vector3(); private sc = new THREE.Vector3();
 
-  constructor(max: number, bump: THREE.Texture) {
+  constructor(max: number, bump: THREE.Texture, detailed = false) {
     const card = new THREE.MeshStandardMaterial({color: '#fff', roughness: 0.82, bumpMap: bump, bumpScale: 0.9});
     const ink = new THREE.MeshStandardMaterial({color: '#14191D', roughness: 0.32, metalness: 0.15});
     const glow = () => new THREE.MeshBasicMaterial({color: '#fff'});
     const body = mergeGeometries([box(1, 0.86, 0.78, 0.15, 0, 0.66, 0, 4), box(0.12, 0.3, 0.3, 0.05, -0.54, 0.66, 0), box(0.12, 0.3, 0.3, 0.05, 0.54, 0.66, 0)]);
     const dark = mergeGeometries([box(0.8, 0.58, 0.08, 0.035, 0, 0.67, 0.375), box(0.24, 0.24, 0.34, 0.06, -0.24, 0.12, 0.04), box(0.24, 0.24, 0.34, 0.06, 0.24, 0.12, 0.04),
       new RoundedBoxGeometry(0.05, 0.3, 0.05, 1, 0.02).translate(0, 1.2, 0)]);
+    const fine = detailed ? detailedRobot() : null;
+    if (fine) { card.vertexColors = true; card.bumpMap = null; ink.vertexColors = true; ink.roughness = 0.16; ink.metalness = 0; }
     const make = (g: THREE.BufferGeometry, m: THREE.Material, count: number, shadow: boolean) => {
       const mesh = new THREE.InstancedMesh(g, m, count);
       mesh.castShadow = shadow; mesh.receiveShadow = shadow; mesh.frustumCulled = false; this.group.add(mesh); return mesh;
     };
-    this.body = make(body, card, max, true); this.dark = make(dark, ink, max, true);
+    this.body = make(fine?.body ?? body, card, max, true); this.dark = make(fine?.dark ?? dark, ink, max, true);
     this.eyes = make(new THREE.SphereGeometry(0.088, 18, 12), glow(), max * 2, false);
     this.mouth = make(new RoundedBoxGeometry(0.2, 0.035, 0.03, 1, 0.012), glow(), max, false);
     const glowMap = document.createElement('canvas'); glowMap.width = glowMap.height = 128; const k = glowMap.getContext('2d')!, r = k.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -69,3 +71,26 @@ export class Crowd {
   }
 }
 const WHITE = new THREE.Color(1, 1, 1);
+
+const tint = (shape: THREE.BufferGeometry, color: string) => {
+  const g = shape.index ? shape.toNonIndexed() : shape;
+  const c = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3);
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
+};
+const turned = (g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, rz = 0) => g.rotateX(rx).rotateZ(rz).translate(x, y, z);
+// The same robot from closer: a taped carton with flaps, arms, a bezel and bolts.
+const detailedRobot = () => {
+  const both = (f: (s: number) => THREE.BufferGeometry) => [f(-1), f(1)], rb = (w: number, h: number, d: number, r: number, seg = 2) => new RoundedBoxGeometry(w, h, d, seg, r);
+  const body = mergeGeometries([
+    tint(box(1, 0.84, 0.78, 0.09, 0, 0.66, 0, 4), '#ffffff'), tint(box(0.9, 0.68, 0.06, 0.03, 0, 0.67, 0.385), '#D8D2C6'),
+    ...both(s => tint(turned(rb(0.47, 0.03, 0.74, 0.012), s * 0.255, 1.105, 0, 0, s * 0.07), '#F4EEE2')), tint(box(0.15, 0.012, 0.8, 0.005, 0, 1.102, 0, 1), '#B98A4E'), tint(box(0.15, 0.2, 0.012, 0.005, 0, 1.0, -0.394, 1), '#B98A4E'),
+    ...both(s => tint(box(0.1, 0.3, 0.3, 0.045, s * 0.54, 0.7, 0), '#CFC6B4')),
+    ...both(s => tint(turned(new THREE.CapsuleGeometry(0.062, 0.2, 5, 12), s * 0.6, 0.42, 0.06, -0.25, s * 0.16), '#D9D0BE')),
+  ])!;
+  const dark = mergeGeometries([
+    tint(box(0.79, 0.56, 0.05, 0.024, 0, 0.67, 0.4), '#14191D'), ...both(s => tint(box(0.25, 0.2, 0.36, 0.07, s * 0.24, 0.11, 0.05), '#2A3238')), ...both(s => tint(box(0.27, 0.05, 0.4, 0.02, s * 0.24, 0.026, 0.06), '#0D1012')),
+    ...both(s => tint(new THREE.SphereGeometry(0.082, 14, 10).translate(s * 0.625, 0.27, 0.1), '#2A3238')), ...both(s => tint(new THREE.CylinderGeometry(0.075, 0.075, 0.04, 16).rotateZ(Math.PI / 2).translate(s * 0.6, 0.7, 0), '#59656B')),
+    tint(new THREE.CylinderGeometry(0.018, 0.018, 0.27, 8).translate(0, 1.24, 0), '#59656B'), tint(new THREE.CylinderGeometry(0.06, 0.08, 0.05, 16).translate(0, 1.125, 0), '#2A3238'),
+  ])!;
+  return {body, dark};
+};

@@ -18,10 +18,12 @@ export const sentenceCards = (cards: EpisodeProps['cards']): EpisodeProps['cards
 };
 
 // Four words at a time, big, with the spoken one lit.
-export const Captions = ({cards, now}: {cards: EpisodeProps['cards']; now: number}) => {
+// `box` moves them, for example inside the area that ads leave free.
+export type Box = {left: number; right: number; top: number; size: number};
+export const Captions = ({cards, now, box = {left: 70, right: 130, top: 1330, size: 84}}: {cards: EpisodeProps['cards']; now: number; box?: Box}) => {
   const card = cards.find(v => now >= v.start_s - 0.015 && now < v.end_s); if (!card) return null;
   const inn = seg(now, card.start_s, card.start_s + 0.1, Easing.out(Easing.cubic));
-  return <div data-qa="captions" style={{position: 'absolute', left: 70, right: 130, top: 1330, textAlign: 'center', fontFamily: 'Inter', fontWeight: 800, fontSize: 84, lineHeight: 1.16,
+  return <div data-qa="captions" style={{position: 'absolute', left: box.left, right: box.right, top: box.top, textAlign: 'center', fontFamily: 'Inter', fontWeight: 800, fontSize: box.size, lineHeight: 1.16,
     letterSpacing: -2.4, color: P.white, textWrap: 'balance', transform: `scale(${0.93 + inn * 0.07})`, textShadow: INK}}>
     {card.words.map((w, i) => { const on = now >= w.start_s && now < (card.words[i + 1]?.start_s ?? w.end_s + 0.12);
       return <span key={i} style={{display: 'inline-block', margin: '0 7px', padding: '0 10px 4px', borderRadius: 12, background: on ? P.gold : 'transparent', color: on ? P.ink : P.white, textShadow: on ? 'none' : INK}}>{w.text}</span>; })}
