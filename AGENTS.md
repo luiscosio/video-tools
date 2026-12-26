@@ -14,4 +14,4 @@ This repo is public and other projects install it from `main`.
 - A look in `remotion/src/looks/` is a reusable kit with no names, handles or episode text. Those come from `tenant.yaml` and the episode. When you change a look, compare stills of an episode that uses it before and after.
 - Run `short stills` before a render. It takes seconds.
 
-Checks: `uv run pytest`, `uv run ruff check src tests blender`, `uv run ruff format --check src tests blender`, and `npx tsc --noEmit` in `remotion/`
+Checks: `uv run pytest`, `uv run ruff check src tests blender`, `uv run ruff format --check src tests blender`, and `pnpm typecheck` in `remotion/`
