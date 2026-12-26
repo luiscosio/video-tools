@@ -1,6 +1,6 @@
 [project]
 name = "narrated-video-tools"
-version = "0.2.0"
+version = "0.3.0"
 description = "Build narrated demos from episode YAML, screen recordings and slides"
 requires-python = ">=3.11"
 dependencies = ["jinja2>=3.1", "playwright>=1.50", "pyyaml>=6"]
@@ -12,6 +12,8 @@ clips = [
   "nvidia-cublas-cu12>=12.4; sys_platform != 'darwin'",
   "nvidia-cudnn-cu12>=9,<10; sys_platform != 'darwin'",
 ]
+# Narrated shorts. They also need Node and pnpm.
+shorts = ["narrated-video-tools[clips]", "numpy>=2", "pillow>=11"]
 
 [project.scripts]
 video-tools = "video_tools.main:main"
@@ -24,7 +26,7 @@ build-backend = "hatchling.build"
 packages = ["src/video_tools"]
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.9"]
+dev = ["numpy>=2", "pillow>=11", "pytest>=8", "ruff>=0.9"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

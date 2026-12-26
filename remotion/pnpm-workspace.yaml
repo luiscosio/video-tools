@@ -1,0 +1,2 @@
+allowBuilds:
+  esbuild: false # its binary arrives as a package, no script needed

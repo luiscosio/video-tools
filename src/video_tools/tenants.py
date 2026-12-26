@@ -7,6 +7,13 @@ tenants/<slug>/tenant.yaml
         path: ../../../example/video
         run: [uv, run, example-video]
     clips: {...}              # optional defaults for clips and edits
+    brand:                    # optional, for shorts
+      name: EXAMPLE
+      handle: "@example"
+      voices: [voice-id]      # allowed ElevenLabs voices, the current one first
+      keep_together: [ada lovelace]   # word pairs a caption never splits
+      text:
+        en: {opener: ..., cta: ..., tagline: ..., follow: ...}
 
 Credentials go in tenants/<slug>/.env or the .env next to pyproject.toml.
 """
