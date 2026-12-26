@@ -10,6 +10,7 @@ from __future__ import annotations
 import functools
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -53,7 +54,8 @@ def _ffmpeg_bin() -> str:
         if not entry:
             continue
         cand = Path(os.path.expanduser(entry))
-        cand = cand if cand.name == "ffmpeg" else cand / "ffmpeg"
+        name = "ffmpeg.exe" if os.name == "nt" else "ffmpeg"
+        cand = cand if cand.stem == "ffmpeg" and cand.is_file() else cand / name
         if not cand.is_file() or str(cand) in seen:
             continue
         seen.append(str(cand))
@@ -76,6 +78,13 @@ def _ffmpeg_bin() -> str:
 def _ffmpeg(args: list[str], *, subtitles: bool = False) -> None:
     exe = _ffmpeg_bin() if subtitles else (shutil.which("ffmpeg") or "ffmpeg")
     subprocess.run([exe, "-hide_banner", "-loglevel", "error", "-y", *args], check=True)
+
+
+def _escape(path: Path) -> str:
+    """A path inside a filter: forward slashes, and special characters escaped
+    once for the option and once for the filter graph."""
+    option = re.sub(r"([:'\\\\])", r"\\\1", Path(path).as_posix())
+    return re.sub(r"([\\\\',;\[\]])", r"\\\1", option)
 
 
 def _segment(
@@ -156,14 +165,14 @@ def build(episode: Episode, *, burn_subtitles: bool = True) -> Path:
         all_cues += captions.cues(
             captions.words(audio.with_suffix(".json")), clock + LEAD
         )
-        listing.append(f"file '{seg.resolve()}'")
+        listing.append(f"file '{seg.name}'")
         print(f"cut    {scene.id:<24} {length:6.1f}s")
         clock += length
 
     srt = out / f"{episode.slug}.srt"
     captions.write_srt(all_cues, srt)
     concat = seg_dir / "concat.txt"
-    concat.write_text("\n".join(listing) + "\n")
+    concat.write_text("\n".join(listing) + "\n", encoding="utf-8")
     joined = seg_dir / "joined.mp4"
     _ffmpeg(
         ["-f", "concat", "-safe", "0", "-i", str(concat), "-c", "copy", str(joined)]
@@ -181,7 +190,10 @@ def build(episode: Episode, *, burn_subtitles: bool = True) -> Path:
                 "-i",
                 str(joined),
                 "-vf",
-                f"subtitles={srt}:fontsdir={fonts}:force_style='{style}'",
+                (
+                    f"subtitles={_escape(srt)}:fontsdir={_escape(fonts)}"
+                    f":force_style='{style}'"
+                ),
                 "-c:v",
                 "libx264",
                 "-preset",

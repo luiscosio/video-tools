@@ -6,13 +6,15 @@ import json
 import re
 from pathlib import Path
 
+from video_tools.files import read_text
+
 MAX_CHARS = 64  # two lines of ~32 at 1080p
 TAG = re.compile(r"\[[^\]]*\]\s*")
 
 
 def words(meta_path: Path) -> list[tuple[str, float, float]]:
     """(word, start, end) in seconds, with the voice-direction tag removed."""
-    meta = json.loads(meta_path.read_text())
+    meta = json.loads(read_text(meta_path))
     al = meta.get("alignment") or {}
     chars = al.get("characters") or []
     starts = al.get("character_start_times_seconds") or []

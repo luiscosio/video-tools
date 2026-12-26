@@ -15,6 +15,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from video_tools.files import read_text
+
 from . import config
 from .config import voice_config
 from .episode import Episode, Scene
@@ -56,7 +58,7 @@ def synthesize_scene(
         not force
         and audio.exists()
         and meta.exists()
-        and json.loads(meta.read_text()).get("hash") == digest
+        and json.loads(read_text(meta)).get("hash") == digest
     ):
         return audio
 
@@ -106,7 +108,8 @@ def synthesize_scene(
             },
             ensure_ascii=False,
             indent=1,
-        )
+        ),
+        encoding="utf-8",
     )
     return audio
 

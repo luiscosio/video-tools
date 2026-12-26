@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><title>Tareas</title>
+<style>
+body{font:28px system-ui,sans-serif;background:#eef2f6;color:#17212b;margin:0;padding:90px 0}
+main{width:1000px;margin:auto;background:#fff;border-radius:20px;padding:56px}
+h1{margin:0 0 32px}form{display:flex;gap:16px}
+input[type=text]{flex:1;font:inherit;padding:16px;border:2px solid #b8c4d0;border-radius:12px}
+button{font:inherit;padding:16px 32px;border:0;border-radius:12px;background:#1769aa;color:#fff}
+li{list-style:none;padding:18px 0;border-bottom:1px solid #dde4ea}ul{padding:0}
+li:has(:checked){color:#7a8794;text-decoration:line-through}
+input[type=checkbox]{width:26px;height:26px;margin-right:16px}
+</style>
+<main><h1>Tareas</h1>
+<form><input type="text" id="task" aria-label="Nueva tarea"><button>Agregar</button></form>
+<ul></ul></main>
+<script>
+document.querySelector('form').onsubmit = e => {
+  e.preventDefault();
+  const li = document.createElement('li'), label = document.createElement('label');
+  const box = Object.assign(document.createElement('input'), {type: 'checkbox'});
+  label.append(box, task.value); li.append(label);
+  document.querySelector('ul').append(li); task.value = '';
+};
+</script></html>

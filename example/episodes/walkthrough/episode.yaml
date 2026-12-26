@@ -1,0 +1,15 @@
+slug: walkthrough
+title: Lista de tareas
+language: es
+scenes:
+  - id: intro
+    kind: slide
+    slide: title
+    narration: Así se agrega una tarea y se marca como terminada.
+    data:
+      heading: Lista de tareas
+  - id: agregar
+    kind: screen
+    scenario: add_task
+    params: {task: Preparar la demo}
+    narration: Escribes la tarea, haces clic en agregar, y cuando la terminas marcas la casilla.

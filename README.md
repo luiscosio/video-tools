@@ -1,5 +1,7 @@
 # Narrated video tools
 
+Narrated walkthroughs, short clips and edits from the command line, on Windows and macOS.
+
 Build a narrated MP4 from an episode written in YAML. Each scene can render a slide, use a still image, or record a Python scenario in headless Chromium. ElevenLabs provides narration and word timings. FFmpeg aligns the pictures to the audio and writes the subtitles.
 
 ## Try the sample
@@ -14,7 +16,7 @@ uv run --project .. playwright install chromium
 uv run --project .. video-tools slides demo
 ```
 
-The sample contains only an episode YAML. The shared title and image templates render locally. A project can override them in its own `slides/` directory. For narration, set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` in your environment for a voice you have permission to use. Set `ELEVENLABS_MODEL_ID` to override the model. The voice command contacts ElevenLabs and may incur charges. Repeated builds reuse cached narration when the text, model and voice match.
+The sample contains only an episode YAML. The shared title and image templates render locally. A project can override them in its own `slides/` directory. For narration, copy `.env.example` to `.env` and set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` for a voice you have permission to use. Set `ELEVENLABS_MODEL_ID` to override the model. The voice command contacts ElevenLabs and may incur charges. Repeated builds reuse cached narration when the text, model and voice match.
 
 ```sh
 uv run --project .. video-tools voice demo
@@ -22,6 +24,49 @@ uv run --project .. video-tools build demo
 ```
 
 The MP4 and SRT appear under `output/demo/`. Use `qa` to run a screen scenario with assertions, `record` to capture it, or `all` to produce the episode.
+
+`walkthrough` is a second sample with a recorded browser scenario: `uv run --project .. video-tools all walkthrough`.
+
+## Clips and edits
+
+Install the extra once with `uv sync --extra clips`. It transcribes on an NVIDIA GPU when there is one and on the CPU otherwise.
+
+```sh
+uv run --extra clips video-tools clips suggest recording.mp4   # writes output/<name>/clips.yaml
+uv run --extra clips video-tools clips make output/<name>/clips.yaml --only clip-01
+uv run --extra clips video-tools edit my-edit.yaml
+uv run --extra clips video-tools transcribe recording.mp4 --language es
+```
+
+`clips suggest` ranks moments by raised voice, reactions and pace. It's a first pass: read `clips.yaml`, fix the times, add titles and delete what you don't want. Clips come out 1080×1920 with word captions. When the recording has separate voice and game tracks, the tool balances them and dips the game while someone talks. With a `camera` rectangle, vertical clips put the camera above the game.
+
+An edit file joins pieces of one or more recordings:
+
+```yaml
+source: recording.mp4
+format: wide            # wide, vertical or square
+captions: lines         # words, lines or none
+cut_silence: 1.5        # drop longer pauses, in seconds
+audio: {voice: 1, game: 2}
+title: {text: My video, seconds: 2.5}
+music: {file: song.mp3, volume: -24}
+segments:
+  - {start: "0:57", end: "1:10"}
+  - {start: "2:05", end: "2:12", speed: 2}
+output: my-video.mp4
+```
+
+## Tenants
+
+A tenant is a brand or client with its own folder in `tenants/`, which Git ignores. `tenant.yaml` names its video projects and its defaults for clips. `src/video_tools/tenants.py` documents the format.
+
+```sh
+uv run video-tools tenants                              # list them
+uv run video-tools run <tenant> -- check <episode>      # run that project's own command
+uv run video-tools --tenant <tenant> clips suggest recording.mp4
+```
+
+Keys go in `.env` (copy `.env.example`) or `tenants/<slug>/.env`. A tenant's own file wins.
 
 ## Use in a project
 
