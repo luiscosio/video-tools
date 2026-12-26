@@ -7,7 +7,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         python: ["3.11", "3.15"]
     env:
       UV_PYTHON: ${{ matrix.python }}
@@ -22,6 +22,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - if: runner.os == 'Windows'
         run: choco install ffmpeg -y --no-progress
+      # Homebrew's plain ffmpeg has no subtitles filter.
+      - if: runner.os == 'macOS'
+        run: brew install ffmpeg-full && echo "$(brew --prefix ffmpeg-full)/bin" >> "$GITHUB_PATH"
       - run: uv sync --locked
       - run: uv run ruff check src tests blender
       - run: uv run ruff format --check src tests blender
